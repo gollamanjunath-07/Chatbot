@@ -56,7 +56,8 @@ body {
     padding: 12px 15px;
     margin-bottom: 15px;
     border-radius: 12px;
-    line-height: 1.5;
+    line-height: 1.6;
+    white-space: pre-wrap;
 }
 
 .bot {

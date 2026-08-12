@@ -55,7 +55,7 @@ Rules:
 
 Example format:
 
-## Topic
+ ⭐ Topic
 
 1. **First Point**
    - Explanation
