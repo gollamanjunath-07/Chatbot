@@ -67,18 +67,12 @@ client = Groq(
 DATABASE = "chatbot.db"
 
 
-# ============================================================
-# DATABASE CONNECTION
-# ============================================================
-
 def get_db_connection():
 
     conn = sqlite3.connect(DATABASE)
 
-    # Allows us to access columns using row["column_name"]
     conn.row_factory = sqlite3.Row
 
-    # Enable foreign-key support
     conn.execute("PRAGMA foreign_keys = ON")
 
     return conn
@@ -91,11 +85,6 @@ def get_db_connection():
 def init_database():
 
     conn = get_db_connection()
-
-
-    # --------------------------------------------------------
-    # USERS TABLE
-    # --------------------------------------------------------
 
     conn.execute("""
         CREATE TABLE IF NOT EXISTS users (
@@ -112,11 +101,6 @@ def init_database():
                 TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         )
     """)
-
-
-    # --------------------------------------------------------
-    # CHAT HISTORY TABLE
-    # --------------------------------------------------------
 
     conn.execute("""
         CREATE TABLE IF NOT EXISTS chat_history (
@@ -137,7 +121,6 @@ def init_database():
                 ON DELETE CASCADE
         )
     """)
-
 
     conn.commit()
 
