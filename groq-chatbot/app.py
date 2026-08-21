@@ -305,108 +305,46 @@ def signup():
 @app.route("/login", methods=["GET", "POST"])
 def login():
 
-    # --------------------------------------------------------
-    # SHOW LOGIN PAGE
-    # --------------------------------------------------------
+    if request.method == "POST":
 
-    if request.method == "GET":
+        try:
+            email = request.form.get("email", "").strip()
+            password = request.form.get("password", "")
 
-        return render_template(
-            "login.html"
-        )
+            print("LOGIN ATTEMPT:", email)
 
+            conn = get_db_connection()
 
-    # --------------------------------------------------------
-    # GET FORM DATA
-    # --------------------------------------------------------
+            user = conn.execute(
+                "SELECT * FROM users WHERE email = ?",
+                (email,)
+            ).fetchone()
 
-    email = request.form.get(
-        "email",
-        ""
-    ).strip().lower()
+            conn.close()
 
+            if user is None:
+                return render_template(
+                    "login.html",
+                    error="Invalid email or password"
+                )
 
-    password = request.form.get(
-        "password",
-        ""
-    )
+            if not check_password_hash(user["password"], password):
+                return render_template(
+                    "login.html",
+                    error="Invalid email or password"
+                )
 
+            session["user_id"] = user["id"]
+            session["user_name"] = user["name"]
+            session["user_email"] = user["email"]
 
-    # --------------------------------------------------------
-    # VALIDATION
-    # --------------------------------------------------------
+            return redirect("/")
 
-    if not email or not password:
+        except Exception as e:
+            app.logger.exception("LOGIN ERROR")
+            return f"Login error: {str(e)}", 500
 
-        return render_template(
-            "login.html",
-            error="Email and password are required."
-        )
-
-
-    # --------------------------------------------------------
-    # FIND USER
-    # --------------------------------------------------------
-
-    conn = get_db_connection()
-
-
-    user = conn.execute(
-        """
-        SELECT *
-        FROM users
-        WHERE email = ?
-        """,
-        (email,)
-    ).fetchone()
-
-
-    conn.close()
-
-
-    # --------------------------------------------------------
-    # USER NOT FOUND
-    # --------------------------------------------------------
-
-    if not user:
-
-        return render_template(
-            "login.html",
-            error="Invalid email or password."
-        )
-
-
-    # --------------------------------------------------------
-    # CHECK PASSWORD
-    # --------------------------------------------------------
-
-    if not check_password_hash(
-        user["password"],
-        password
-    ):
-
-        return render_template(
-            "login.html",
-            error="Invalid email or password."
-        )
-
-
-    # --------------------------------------------------------
-    # CREATE SESSION
-    # --------------------------------------------------------
-
-    session["user_id"] = user["id"]
-
-    session["user_name"] = user["name"]
-
-    session["user_email"] = user["email"]
-
-
-    # Go to chatbot
-    return redirect(
-        url_for("home")
-    )
-
+    return render_template("login.html")
 
 # ============================================================
 # HOME / CHATBOT PAGE
