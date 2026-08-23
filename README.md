@@ -27,8 +27,8 @@ The chatbot provides an interactive conversational interface where students can 
 ## 🛠️ Technologies Used
 
 ### Frontend
-- HTML5
-- CSS3
+- HTML
+- CSS
 - JavaScript
 
 ### Backend
