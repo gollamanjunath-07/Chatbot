@@ -211,10 +211,6 @@ input.addEventListener(
     }
 );
 
-// =========================================
-// SIDEBAR
-// =========================================
-
 function toggleSidebar() {
 
     const sidebar =
@@ -227,11 +223,6 @@ function toggleSidebar() {
 
     overlay.classList.toggle("active");
 }
-
-
-// =========================================
-// NEW CHAT
-// =========================================
 
 function newChat() {
 
@@ -256,12 +247,6 @@ function newChat() {
 
     toggleSidebar();
 }
-
-
-// =========================================
-// CLEAR HISTORY
-// =========================================
-
 async function clearHistory() {
 
     const confirmDelete =
@@ -317,11 +302,6 @@ async function clearHistory() {
         );
     }
 }
-
-
-// =========================================
-// SHOW HISTORY
-// =========================================
 
 async function showHistory() {
 
