@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | Student Career Chatbot</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>">
+    <link rel="stylesheet" href="{{ url_for('static', filename='admin.css', v='5') }}">
+</head>
+
+<body>
+    <div class="admin-shell">
+        <header class="admin-header">
+            <div class="header-title">
+                <div class="header-icon">🛡️</div>
+                <div>
+                    <h1>Admin Dashboard</h1>
+                    <p>Monitor student career insights, accounts, and chat logs</p>
+                </div>
+            </div>
+
+            <div class="header-actions">
+                <span class="admin-user-pill">👋 {{ user_name }}</span>
+                <button type="button" class="refresh-btn" onclick="loadAdminData()">↻ Refresh</button>
+                <a href="/" class="back-btn">💬 Chat App</a>
+                <a href="/logout" class="logout-btn">Logout</a>
+            </div>
+        </header>
+
+        <div id="status-banner" class="status-banner hidden" role="status"></div>
+
+        <section class="stats-grid" aria-label="Dashboard statistics">
+            <div class="stat-card">
+                <span class="stat-label">Total Accounts</span>
+                <strong id="stat-users" class="stat-value">0</strong>
+                <span id="stat-admins-sub" class="stat-sub">0 admin accounts</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Total Q&amp;A Chats</span>
+                <strong id="stat-chats" class="stat-value">0</strong>
+                <span id="stat-avg-sub" class="stat-sub">0 avg per user</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Career Sessions</span>
+                <strong id="stat-sessions" class="stat-value">0</strong>
+                <span class="stat-sub">Grouped topic threads</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Profiles Set</span>
+                <strong id="stat-profiles" class="stat-value">0</strong>
+                <span class="stat-sub">Students with career goals</span>
+            </div>
+        </section>
+
+        <nav class="tab-bar" role="tablist" aria-label="Admin sections">
+            <button type="button" class="tab-btn active" data-tab="overview" onclick="switchTab('overview')">📊 Overview</button>
+            <button type="button" class="tab-btn" data-tab="users" onclick="switchTab('users')">👥 Users</button>
+            <button type="button" class="tab-btn" data-tab="chats" onclick="switchTab('chats')">💬 Chat Logs</button>
+        </nav>
+
+        <!-- OVERVIEW TAB -->
+        <section id="tab-overview" class="tab-panel active">
+            <div class="overview-grid">
+                <div class="panel">
+                    <div class="panel-header">
+                        <div>
+                            <h2>📈 Activity by Career Mode</h2>
+                            <p>Distribution of student questions across advisor modes</p>
+                        </div>
+                    </div>
+                    <div id="mode-breakdown" class="mode-breakdown">
+                        <div class="empty-cell">Loading mode metrics...</div>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header">
+                        <div>
+                            <h2>🏆 Top Active Students</h2>
+                            <p>Users ranked by total career conversations</p>
+                        </div>
+                    </div>
+                    <div id="top-students" class="top-students">
+                        <div class="empty-cell">Loading student activity...</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- USERS TAB -->
+        <section id="tab-users" class="tab-panel">
+            <div class="panel">
+                <div class="panel-header">
+                    <div>
+                        <h2>👥 Users Management</h2>
+                        <p>Create accounts, manage roles, reset passwords, or remove users</p>
+                    </div>
+                    <div class="toolbar-controls">
+                        <select id="user-role-filter" class="filter-select" aria-label="Filter by role">
+                            <option value="all">All Roles</option>
+                            <option value="admin">Admins Only</option>
+                            <option value="student">Students Only</option>
+                        </select>
+                        <input
+                            type="search"
+                            id="user-search"
+                            class="search-input"
+                            placeholder="Search name, email, or goal..."
+                            autocomplete="off"
+                        >
+                        <button type="button" class="toggle-create-btn" onclick="toggleCreateForm()">➕ Add User</button>
+                    </div>
+                </div>
+
+                <form id="create-user-form" class="create-user-form hidden">
+                    <input type="text" id="new-user-name" placeholder="Full Name" required>
+                    <input type="email" id="new-user-email" placeholder="Email address" required>
+                    <input type="password" id="new-user-password" placeholder="Password (min 6 chars)" minlength="6" required>
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="new-user-admin">
+                        <span>Admin role</span>
+                    </label>
+                    <button type="submit" class="create-btn">Create Account</button>
+                </form>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Target Role</th>
+                                <th>Role</th>
+                                <th>Chats</th>
+                                <th>Joined</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="users-tbody">
+                            <tr>
+                                <td colspan="8" class="empty-cell">Loading users...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- CHATS TAB -->
+        <section id="tab-chats" class="tab-panel">
+            <div class="panel">
+                <div class="panel-header">
+                    <div>
+                        <h2>💬 Chat Logs</h2>
+                        <p>Search, filter, export, or moderate student Q&amp;A history</p>
+                    </div>
+                    <div class="toolbar-controls">
+                        <select id="chat-mode-filter" class="filter-select" aria-label="Filter by mode">
+                            <option value="all">All Modes</option>
+                            <option value="career">Career Guidance</option>
+                            <option value="resume">Resume &amp; LinkedIn</option>
+                            <option value="coding">DSA &amp; Coding</option>
+                            <option value="projects">Project Builder</option>
+                            <option value="interview">Mock Interview</option>
+                        </select>
+                        <select id="chat-user-filter" class="filter-select" aria-label="Filter by user">
+                            <option value="all">All Users</option>
+                        </select>
+                        <input
+                            type="search"
+                            id="chat-search"
+                            class="search-input"
+                            placeholder="Search questions or answers..."
+                            autocomplete="off"
+                        >
+                        <button type="button" class="export-btn" onclick="exportChatsCsv()">⬇ Export CSV</button>
+                    </div>
+                </div>
+
+                <div id="chats-list" class="chats-list">
+                    <div class="empty-cell">Loading chat logs...</div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script src="{{ url_for('static', filename='admin.js', v='4') }}"></script>
+</body>
+
+</html>

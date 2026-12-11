@@ -1,156 +1,171 @@
 <!DOCTYPE html>
-
 <html lang="en">
 
 <head>
-
     <meta charset="UTF-8">
-
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
-
-    <title>
-        Student Career Chatbot
-    </title>
-
-
-    <link
-        rel="stylesheet"
-        href="{{ url_for('static', filename='style.css') }}"
-    >
-
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Career Chatbot</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='8') }}">
 </head>
 
-
 <body>
-    <div class="sidebar" id="sidebar">
+    <div class="sidebar-overlay" id="sidebar-overlay" onclick="closeSidebar()"></div>
 
-    <div class="sidebar-header">
-        <h2>🎓 Career AI</h2>
-
-        <button onclick="toggleSidebar()">✕</button>
-    </div>
-
-    <div class="sidebar-user">
-        👋 {{ user_name }}
-    </div>
-
-    <button class="sidebar-item" onclick="newChat()">
-        ➕ New Chat
-    </button>
-
-    <button class="sidebar-item" onclick="showHistory()">
-        🕘 Chat History
-    </button>
-
-    <button class="sidebar-item" onclick="clearHistory()">
-        🗑️ Clear History
-    </button>
-
-    <a href="/logout" class="sidebar-item logout-item">
-        🚪 Logout
-    </a>
-
-</div>
-
-<div
-    class="sidebar-overlay"
-    id="sidebar-overlay"
-    onclick="toggleSidebar()">
-</div>
-
-    <div class="chat-container">
-
-
-        <!-- HEADER -->
-
-        <header class="chat-header">
-
-    <div class="header-left">
-
-        <button
-            class="menu-button"
-            onclick="toggleSidebar()">
-            ☰
-        </button>
-
-        <div>
-            <h1>🎓 Student Career Chatbot</h1>
-            <p>Ask. Learn. Grow. 🚀</p>
-        </div>
-
-    </div>
-
-    <div class="user-controls">
-
-        <span>
-            👋 {{ user_name }}
-        </span>
-
-        <a href="/logout">
-            Logout
-        </a>
-
-    </div>
-
-</header>
-
-
-        <!-- CHAT AREA -->
-
-        <main
-            id="chat-box"
-            class="chat-box"
-        >
-
-            <div class="message bot-message">
-
-                <strong>
-                    Bot:
-                </strong>
-
-                <span>
-                    Hello! 👋 I'm your Student Career Assistant.
-                    Ask me anything about careers, programming,
-                    internships, projects or interviews.
-                </span>
-
+    <div class="app-layout">
+        <aside class="sidebar" id="sidebar" aria-label="Career navigation">
+            <div class="sidebar-header">
+                <div class="brand-lockup">
+                    <span class="brand-icon">🎓</span>
+                    <div>
+                        <h2>Career Guide</h2>
+                        <small>Student Mentor</small>
+                    </div>
+                </div>
+                <button type="button" class="close-sidebar-btn" onclick="closeSidebar()" aria-label="Close menu">✕</button>
             </div>
 
-        </main>
-
-
-        <!-- INPUT AREA -->
-
-        <div class="input-area">
-
-            <input
-                type="text"
-                id="user-input"
-                placeholder="Ask your question..."
-                autocomplete="off"
-            >
-
-
-            <button
-                id="send-button"
-                onclick="sendMessage()"
-            >
-                Send
+            <button type="button" class="profile-summary-card" onclick="openProfileModal()">
+                <div class="profile-top">
+                    <span class="user-dot"></span>
+                    <strong>{{ user_name }}</strong>
+                </div>
+                <span class="profile-goal" id="sidebar-goal">
+                    {% if profile.target_role %}
+                        Goal: {{ profile.target_role }}
+                    {% else %}
+                        Set your career goal →
+                    {% endif %}
+                </span>
             </button>
 
+            <button type="button" class="new-chat-btn" onclick="newChat()">
+                ➕ New Career Chat
+            </button>
+
+            <div class="sessions-section">
+                <div class="sessions-label">Saved Conversations</div>
+                <div id="sessions-list" class="sessions-list">
+                    <div class="sessions-empty">Loading chats...</div>
+                </div>
+            </div>
+
+            <div class="sidebar-footer">
+                <button type="button" class="sidebar-item" onclick="openProfileModal()">
+                    👤 Career Profile
+                </button>
+                <button type="button" class="sidebar-item" onclick="clearHistory()">
+                    🗑️ Clear All History
+                </button>
+                {% if is_admin %}
+                <a href="/admin" class="sidebar-item admin-sidebar-item">
+                    🛡️ Admin Dashboard
+                </a>
+                {% endif %}
+                <a href="/logout" class="sidebar-item logout-item">
+                    🚪 Logout
+                </a>
+            </div>
+        </aside>
+
+        <div class="chat-container">
+            <header class="chat-header">
+                <div class="header-left">
+                    <button type="button" class="menu-button" onclick="toggleSidebar()" aria-label="Open menu">
+                        ☰
+                    </button>
+                    <div>
+                        <h1>Student Career Chatbot</h1>
+                        <p id="active-mode-subtitle">Mode: Career Guidance</p>
+                    </div>
+                </div>
+
+                <div class="user-controls">
+                    <button type="button" class="header-action-btn" onclick="openProfileModal()">👤 Goal</button>
+                    {% if is_admin %}
+                    <a href="/admin" class="admin-nav-btn">🛡️ Admin</a>
+                    {% endif %}
+                    <a href="/logout" class="logout-nav-btn">Logout</a>
+                </div>
+            </header>
+
+            <div class="mode-bar" role="tablist" aria-label="Career advisor modes">
+                <button type="button" class="mode-pill active" data-mode="career" onclick="setMode('career')">🎯 Career Guidance</button>
+                <button type="button" class="mode-pill" data-mode="resume" onclick="setMode('resume')">📄 Resume &amp; LinkedIn</button>
+                <button type="button" class="mode-pill" data-mode="coding" onclick="setMode('coding')">💻 DSA &amp; Coding</button>
+                <button type="button" class="mode-pill" data-mode="projects" onclick="setMode('projects')">🛠️ Project Builder</button>
+                <button type="button" class="mode-pill" data-mode="interview" onclick="setMode('interview')">🎤 Mock Interview</button>
+            </div>
+
+            <main id="chat-box" class="chat-box">
+                <!-- Populated on load by script.js -->
+            </main>
+
+            <div class="input-area">
+                <div class="input-box-wrap">
+                    <span class="input-spark" aria-hidden="true">✨</span>
+                    <input
+                        type="text"
+                        id="user-input"
+                        placeholder="Ask about career paths, DSA, projects, resumes, or interviews..."
+                        autocomplete="off"
+                    >
+                    <button type="button" id="send-button" onclick="sendMessage()">
+                        Send ➤
+                    </button>
+                </div>
+            </div>
         </div>
-
-
     </div>
 
+    <div id="profile-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="profile-modal-title">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2 id="profile-modal-title">👤 Student Career Profile</h2>
+                <button type="button" class="modal-close" onclick="closeProfileModal()" aria-label="Close modal">✕</button>
+            </div>
+            <p class="modal-sub">Your profile personalizes every career roadmap, project idea, and interview answer.</p>
+            <form id="profile-form" class="profile-form">
+                <label for="profile-degree">Degree &amp; Year</label>
+                <input
+                    type="text"
+                    id="profile-degree"
+                    placeholder="e.g., B.Tech CSE, 3rd Year"
+                    value="{{ profile.degree_year }}"
+                >
 
-    <script
-        src="{{ url_for('static', filename='script.js') }}"
-    ></script>
+                <label for="profile-role">Target Career Role</label>
+                <input
+                    type="text"
+                    id="profile-role"
+                    placeholder="e.g., Backend Engineer, Data Scientist, AI Engineer"
+                    value="{{ profile.target_role }}"
+                >
 
+                <label for="profile-skills">Current Skills</label>
+                <input
+                    type="text"
+                    id="profile-skills"
+                    placeholder="e.g., Python, SQL, Git, Flask"
+                    value="{{ profile.skills }}"
+                >
+
+                <div class="modal-actions">
+                    <button type="button" class="btn-secondary" onclick="closeProfileModal()">Cancel</button>
+                    <button type="submit" class="btn-primary">Save Profile</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        window.INITIAL_PROFILE = {
+            degree_year: {{ profile.degree_year | tojson }},
+            target_role: {{ profile.target_role | tojson }},
+            skills: {{ profile.skills | tojson }}
+        };
+    </script>
+    <script src="{{ url_for('static', filename='script.js', v='10') }}"></script>
 </body>
 
 </html>

@@ -1,116 +1,70 @@
 <!DOCTYPE html>
-
 <html lang="en">
 
 <head>
-
     <meta charset="UTF-8">
-
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
-
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sign In | Student Career Chatbot</title>
-
-    <link
-        rel="stylesheet"
-        href="{{ url_for('static', filename='auth.css') }}"
-    >
-
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
+    <link rel="stylesheet" href="{{ url_for('static', filename='auth.css', v='4') }}">
 </head>
 
-
 <body>
-
     <div class="auth-page">
-
         <div class="auth-card">
+            <div class="auth-logo">🎓</div>
+            <h1>Student Career Chatbot</h1>
+            <p class="tagline">Ask. Learn. Grow. 🚀</p>
 
-            <div class="auth-logo">
-                🎓
-            </div>
-
-
-            <h1>
-                Student Career Chatbot
-            </h1>
-
-
-            <p class="tagline">
-                Ask. Learn. Grow. 🚀
-            </p>
-
-
-            <h2>
-                Welcome Back!
-            </h2>
-
+            <h2>Welcome Back!</h2>
 
             {% if error %}
-
-            <div class="error-message">
-                {{ error }}
-            </div>
-
+            <div class="error-message">{{ error }}</div>
             {% endif %}
 
-
-            <form
-                method="POST"
-                action="/login"
-            >
-
-                <label>
-                    Email
-                </label>
-
-
+            <form method="POST" action="/login">
+                <label for="login-email">Email</label>
                 <input
+                    id="login-email"
                     type="email"
                     name="email"
                     placeholder="Enter your email"
+                    autocomplete="email"
                     required
                 >
 
+                <label for="login-password">Password</label>
+                <div class="password-wrap">
+                    <input
+                        id="login-password"
+                        type="password"
+                        name="password"
+                        placeholder="Enter your password"
+                        autocomplete="current-password"
+                        required
+                    >
+                    <button type="button" class="toggle-pw-btn" onclick="togglePassword('login-password', this)" aria-label="Show password">Show</button>
+                </div>
 
-                <label>
-                    Password
-                </label>
-
-
-                <input
-                    type="password"
-                    name="password"
-                    placeholder="Enter your password"
-                    required
-                >
-
-
-                <button
-                    type="submit"
-                    class="auth-button"
-                >
-                    Sign In
-                </button>
-
+                <button type="submit" class="auth-button">Sign In</button>
             </form>
 
-
             <p class="switch-text">
-
                 Don't have an account?
-
-                <a href="/signup">
-                    Create Account
-                </a>
-
+                <a href="/signup">Create Account</a>
             </p>
-
         </div>
-
     </div>
 
+    <script>
+        function togglePassword(inputId, btn) {
+            const field = document.getElementById(inputId);
+            if (!field) return;
+            const isHidden = field.type === "password";
+            field.type = isHidden ? "text" : "password";
+            btn.textContent = isHidden ? "Hide" : "Show";
+        }
+    </script>
 </body>
 
 </html>
